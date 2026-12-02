@@ -114,11 +114,23 @@ foreach my $row (@{$ref}) {
   my $id = $row->[0]. '.'. $row->[1];
   my $attr = $row->[2];
   my $reason = $row->[3];
-  my $like_clause = '%' . ($br->{'us_pd_cutoff_year'} - 1) . '-%';
-  $sql = "SELECT imprint FROM hf WHERE htid=? AND imprint LIKE '$like_clause'";
-  my $bad_imprint = $crms->SimpleSqlGetSDR($sql, $id);
-  if ($bad_imprint) {
-    print "$id: later dates found on imprint ($bad_imprint), skipping\n" if $verbose;
+
+  # Optimizations so we need not pull the catalog record:
+  # - Check existing rights_date_used for a date greater than the pd cutoff.
+  # - Check imprint for a date range starting with the pd cutoff.
+  $sql = 'SELECT rights_date_used,imprint FROM hf WHERE htid=?';
+  my $ref = $crms->SelectAllSDR($sql, $id);
+  if (!defined $ref || 0 == scalar @$ref) {
+    print "No hathifiles data for $id, skipping\n";
+    next;
+  }
+  my ($hf_rights_date_used, $hf_imprint) = @{$ref->[0]};
+  if (defined $hf_rights_date_used && $hf_rights_date_used > $br->{us_pd_cutoff_year}) {
+    print "$id: out of scope rights_date_used $hf_rights_date_used, skipping\n" if $verbose;
+    next;
+  }
+  if (defined $hf_imprint && $hf_imprint =~ /$br->{us_pd_cutoff_year}-/) {
+    print "$id: later dates found on imprint ($hf_imprint), skipping\n" if $verbose;
     next;
   }
 
