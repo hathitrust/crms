@@ -63,7 +63,7 @@ if (!$noop) {
   report_result($cb->submit_set_featured($prev_us_collection->{MColl_ID}), 'Unfeature previous US collection');
   report_result($cb->submit_set_featured($prev_world_collection->{MColl_ID}), 'Unfeature previous World collection');
   report_result($cb->submit_set_featured($curr_us_collection->{MColl_ID}, 1), 'Feature new US collection');
-  report_result($cb->submit_set_featured($curr_us_collection->{MColl_ID}, 1), 'Feature new World collection');
+  report_result($cb->submit_set_featured($curr_world_collection->{MColl_ID}, 1), 'Feature new World collection');
 }
 
 print "Collections unfeatured:\n";
